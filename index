@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predictor Caribeña - Sistema Avanzado</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .section-title {
+            font-size: 1.5em;
+            color: #2a5298;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::before {
+            content: '▶';
+            color: #667eea;
+        }
+
+        .predictions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .prediction-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid #667eea;
+            transition: transform 0.3s;
+        }
+
+        .prediction-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+
+        .prediction-card h3 {
+            color: #2a5298;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .prediction-numbers {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+            text-align: center;
+            letter-spacing: 8px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+        }
+
+        .confidence {
+            text-align: center;
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-box {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .history-list {
+            max-height: 300px;
+            overflow-y: auto;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .history-item {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .history-number {
+            font-weight: bold;
+            color: #2a5298;
+            font-size: 1.2em;
+            letter-spacing: 2px;
+        }
+
+        .history-date {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .mode-btn {
+            padding: 10px 20px;
+            background: white;
+            border: 2px solid #667eea;
+            color: #667eea;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .mode-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .predicting {
+            animation: pulse 1s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎰 Predictor Caribeña</h1>
+            <p class="subtitle">Sistema de Predicción Avanzado Multi-Algoritmo</p>
+        </header>
+
+        <div class="main-content">
+            <div class="section">
+                <h2 class="section-title">Predicciones Actuales</h2>
+                <div class="mode-selector" id="modeSelector"></div>
+                <div class="predictions-grid" id="predictionsGrid"></div>
+            </div>
+
+            <div class="section">
+                <h2 class="section-title">Agregar Nuevo Resultado</h2>
+                <div class="form-group">
+                    <label for="resultNumber">Número (4 dígitos):</label>
+                    <input type="text" id="resultNumber" placeholder="Ej: 3081" maxlength="4" pattern="[0-9]{4}">
+                </div>
+                <div class="form-group">
+                    <label for="resultDate">Fecha:</label>
+                    <input type="date" id="resultDate">
+                </div>
+                <div class="form-group">
+                    <label for="resultType">Tipo:</label>
+                    <select id="resultType">
+                        <option value="Día">Caribeña Día</option>
+                        <option value="Noche">Caribeña Noche</option>
+                    </select>
+                </div>
+                <button onclick="addResult()">➕ Agregar Resultado</button>
+            </div>
+
+            <div class="section">
+                <h2 class="section-title">Estadísticas del Sistema</h2>
+                <div class="stats" id="stats"></div>
+            </div>
+
+            <div class="section">
+                <h2 class="section-title">Historial Reciente</h2>
+                <div class="history-list" id="historyList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let results = [
+            {number: '3081', date: '2025-11-01', type: 'Día'},
+            {number: '6528', date: '2025-10-31', type: 'Día'},
+            {number: '0765', date: '2025-10-31', type: 'Noche'},
+            {number: '6690', date: '2025-10-30', type: 'Día'},
+            {number: '0006', date: '2025-10-30', type: 'Noche'},
+            {number: '8142', date: '2025-10-29', type: 'Día'},
+            {number: '3232', date: '2025-10-29', type: 'Noche'},
+            {number: '4862', date: '2025-10-28', type: 'Día'},
+            {number: '6224', date: '2025-10-27', type: 'Día'},
+            {number: '3835', date: '2025-10-27', type: 'Noche'},
+            {number: '2606', date: '2025-10-26', type: 'Día'},
+            {number: '8308', date: '2025-10-26', type: 'Noche'},
+            {number: '1414', date: '2025-10-25', type: 'Día'},
+            {number: '1644', date: '2025-10-25', type: 'Noche'},
+            {number: '9782', date: '2025-10-24', type: 'Día'},
+            {number: '1361', date: '2025-10-24', type: 'Noche'},
+            {number: '1382', date: '2025-10-23', type: 'Día'},
+            {number: '6417', date: '2025-10-23', type: 'Noche'},
+            {number: '7655', date: '2025-10-22', type: 'Día'},
+            {number: '7263', date: '2025-10-22', type: 'Noche'},
+            {number: '3803', date: '2025-10-21', type: 'Día'},
+            {number: '6156', date: '2025-10-21', type: 'Noche'},
+            {number: '4635', date: '2025-10-20', type: 'Día'},
+            {number: '7316', date: '2025-10-20', type: 'Noche'},
+            {number: '4799', date: '2025-10-19', type: 'Día'},
+            {number: '6812', date: '2025-10-19', type: 'Noche'},
+            {number: '4450', date: '2025-10-18', type: 'Día'},
+            {number: '1995', date: '2025-10-18', type: 'Noche'},
+            {number: '7699', date: '2025-10-17', type: 'Día'},
+            {number: '2835', date: '2025-10-17', type: 'Noche'},
+            {number: '0818', date: '2025-10-16', type: 'Día'},
+            {number: '8469', date: '2025-10-16', type: 'Noche'},
+            {number: '1963', date: '2025-10-15', type: 'Día'},
+            {number: '8296', date: '2025-10-15', type: 'Noche'},
+            {number: '5737', date: '2025-10-14', type: 'Día'},
+            {number: '8555', date: '2025-10-14', type: 'Noche'},
+            {number: '1955', date: '2025-10-13', type: 'Día'},
+            {number: '1644', date: '2025-10-13', type: 'Noche'},
+            {number: '1497', date: '2025-10-12', type: 'Día'},
+            {number: '6362', date: '2025-10-12', type: 'Noche'},
+            {number: '9022', date: '2025-10-11', type: 'Día'},
+            {number: '5776', date: '2025-10-11', type: 'Noche'},
+            {number: '6153', date: '2025-10-10', type: 'Día'},
+            {number: '0235', date: '2025-10-10', type: 'Noche'},
+            {number: '0172', date: '2025-10-09', type: 'Día'},
+            {number: '1900', date: '2025-10-09', type: 'Noche'},
+            {number: '2326', date: '2025-10-08', type: 'Día'},
+            {number: '6644', date: '2025-10-08', type: 'Noche'},
+            {number: '2976', date: '2025-10-07', type: 'Día'},
+            {number: '0604', date: '2025-10-07', type: 'Noche'},
+            {number: '5218', date: '2025-10-06', type: 'Día'},
+            {number: '7497', date: '2025-10-06', type: 'Noche'},
+            {number: '3682', date: '2025-10-05', type: 'Día'},
+            {number: '4984', date: '2025-10-05', type: 'Noche'},
+            {number: '5972', date: '2025-10-04', type: 'Día'},
+            {number: '2294', date: '2025-10-04', type: 'Noche'},
+            {number: '1078', date: '2025-10-03', type: 'Día'},
+            {number: '4962', date: '2025-10-03', type: 'Noche'},
+            {number: '5634', date: '2025-10-02', type: 'Día'},
+            {number: '9892', date: '2025-10-02', type: 'Noche'}
+        ];
+
+        const predictionModes = {
+            'Frecuencia': {
+                name: 'Análisis de Frecuencia',
+                description: 'Basado en dígitos más frecuentes',
+                predict: function(data) {
+                    const freq = {};
+                    data.forEach(r => {
+                        r.number.split('').forEach(d => {
+                            freq[d] = (freq[d] || 0) + 1;
+                        });
+                    });
+                    const sorted = Object.entries(freq).sort((a,b) => b[1] - a[1]);
+                    let result = '';
+                    for(let i = 0; i < 4; i++) {
+                        result += sorted[i % sorted.length][0];
+                    }
+                    return result;
+                }
+            },
+            'Patrones': {
+                name: 'Detección de Patrones',
+                description: 'Identifica secuencias repetitivas',
+                predict: function(data) {
+                    const recent = data.slice(0, 8).map(r => r.number);
+                    const patterns = {};
+                    for(let i = 0; i < recent.length - 1; i++) {
+                        for(let pos = 0; pos < 4; pos++) {
+                            const curr = recent[i][pos];
+                            const next = recent[i+1][pos];
+                            const key = `${curr}-${next}`;
+                            patterns[key] = (patterns[key] || 0) + 1;
+                        }
+                    }
+                    let result = '';
+                    const lastNum = recent[0];
+                    for(let pos = 0; pos < 4; pos++) {
+                        let maxCount = 0;
+                        let bestNext = Math.floor(Math.random() * 10);
+                        for(let d = 0; d < 10; d++) {
+                            const key = `${lastNum[pos]}-${d}`;
+                            if(patterns[key] > maxCount) {
+                                maxCount = patterns[key];
+                                bestNext = d;
+                            }
+                        }
+                        result += bestNext;
+                    }
+                    return result;
+                }
+            },
+            'Promedios': {
+                name: 'Promedios Ponderados',
+                description: 'Calcula medias con mayor peso en resultados recientes',
+                predict: function(data) {
+                    let result = '';
+                    for(let pos = 0; pos < 4; pos++) {
+                        let sum = 0;
+                        let weight = 0;
+                        data.slice(0, 15).forEach((r, i) => {
+                            const w = 15 - i;
+                            sum += parseInt(r.number[pos]) * w;
+                            weight += w;
+                        });
+                        result += Math.round(sum / weight) % 10;
+                    }
+                    return result;
+                }
+            },
+            'Tendencias': {
+                name: 'Análisis de Tendencias',
+                description: 'Detecta tendencias ascendentes/descendentes',
+                predict: function(data) {
+                    let result = '';
+                    for(let pos = 0; pos < 4; pos++) {
+                        const values = data.slice(0, 10).map(r => parseInt(r.number[pos]));
+                        let trend = 0;
+                        for(let i = 0; i < values.length - 1; i++) {
+                            trend += values[i] - values[i+1];
+                        }
+                        const avg = values.reduce((a,b) => a+b, 0) / values.length;
+                        let predicted = Math.round(avg - (trend / values.length));
+                        result += (predicted + 10) % 10;
+                    }
+                    return result;
+                }
+            },
+            'Calientes': {
+                name: 'Números Calientes',
+                description: 'Últimos números más repetidos',
+                predict: function(data) {
+                    const freq = {};
+                    data.slice(0, 20).forEach(r => {
+                        r.number.split('').forEach(d => {
+                            freq[d] = (freq[d] || 0) + 1;
+                        });
+                    });
+                    const hot = Object.entries(freq).sort((a,b) => b[1] - a[1]).slice(0, 6);
+                    let result = '';
+                    for(let i = 0; i < 4; i++) {
+                        result += hot[Math.floor(Math.random() * hot.length)][0];
+                    }
+                    return result;
+                }
+            },
+            'Fríos': {
+                name: 'Números Fríos',
+                description: 'Números menos frecuentes (por salir)',
+                predict: function(data) {
+                    const freq = {};
+                    for(let i = 0; i < 10; i++) freq[i] = 0;
+                    data.slice(0, 30).forEach(r => {
+                        r.number.split('').forEach(d => {
+                            freq[d]++;
+                        });
+                    });
+                    const cold = Object.entries(freq).sort((a,b) => a[1] - b[1]).slice(0, 6);
+                    let result = '';
+                    for(let i = 0; i < 4; i++) {
+                        result += cold[Math.floor(Math.random() * cold.length)][0];
+                    }
+                    return result;
+                }
+            },
+            'Posición': {
+                name: 'Análisis por Posición',
+                description: 'Optimiza cada posición independientemente',
+                predict: function(data) {
+                    let result = '';
+                    for(let pos = 0; pos < 4; pos++) {
+                        const posFreq = {};
+                        data.slice(0, 25).forEach(r => {
+                            const d = r.number[pos];
+                            posFreq[d] = (posFreq[d] || 0) + 1;
+                        });
+                        const best = Object.entries(posFreq).sort((a,b) => b[1] - a[1])[0];
+                        result += best[0];
+                    }
+                    return result;
+                }
+            },
+            'Híbrido': {
+                name: 'Sistema Híbrido',
+                description: 'Combina múltiples algoritmos',
+                predict: function(data) {
+                    const predictions = [];
+                    const methods = ['Frecuencia', 'Patrones', 'Promedios', 'Posición'];
+                    methods.forEach(m => {
+                        predictions.push(predictionModes[m].predict(data));
+                    });
+                    let result = '';
+                    for(let pos = 0; pos < 4; pos++) {
+                        const digits = predictions.map(p => p[pos]);
+                        const freq = {};
+                        digits.forEach(d => freq[d] = (freq[d] || 0) + 1);
+                        const best = Object.entries(freq).sort((a,b) => b[1] - a[1])[0];
+                        result += best[0];
+                    }
+                    return result;
+                }
+            }
+        };
+
+        function generatePredictions() {
+            const grid = document.getElementById('predictionsGrid');
+            grid.innerHTML = '';
+            
+            Object.entries(predictionModes).forEach(([key, mode]) => {
+                const prediction = mode.predict(results);
+                const card = document.createElement('div');
+                card.className = 'prediction-card';
+                card.innerHTML = `
+                    <h3>${mode.name}</h3>
+                    <div class="prediction-numbers">${prediction}</div>
+                    <div class="confidence">${mode.description}</div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function updateStats() {
+            const statsDiv = document.getElementById('stats');
+            const digitFreq = {};
+            results.forEach(r => {
+                r.number.split('').forEach(d => {
+                    digitFreq[d] = (digitFreq[d] || 0) + 1;
+                });
+            });
+            const mostCommon = Object.entries(digitFreq).sort((a,b) => b[1] - a[1])[0];
+            const leastCommon = Object.entries(digitFreq).sort((a,b) => a[1] - b[1])[0];
+            
+            statsDiv.innerHTML = `
+                <div class="stat-box">
+                    <div class="stat-value">${results.length}</div>
+                    <div class="stat-label">Resultados</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value">${mostCommon[0]}</div>
+                    <div class="stat-label">Más Frecuente</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value">${leastCommon[0]}</div>
+                    <div class="stat-label">Menos Frecuente</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value">${Object.keys(predictionModes).length}</div>
+                    <div class="stat-label">Algoritmos</div>
+                </div>
+            `;
+        }
+
+        function updateHistory() {
+            const historyDiv = document.getElementById('historyList');
+            historyDiv.innerHTML = '';
+            results.slice(0, 15).forEach(r => {
+                const item = document.createElement('div');
+                item.className = 'history-item';
+                item.innerHTML = `
+                    <span class="history-number">${r.number}</span>
+                    <span class="history-date">${r.date} - ${r.type}</span>
+                `;
+                historyDiv.appendChild(item);
+            });
+        }
+
+        function addResult() {
+            const number = document.getElementById('resultNumber').value;
+            const date = document.getElementById('resultDate').value;
+            const type = document.getElementById('resultType').value;
+            
+            if(!number || number.length !== 4 || !/^\d{4}$/.test(number)) {
+                alert('Por favor ingresa un número válido de 4 dígitos');
+                return;
+            }
+            
+            if(!date) {
+                alert('Por favor selecciona una fecha');
+                return;
+            }
+            
+            results.unshift({number, date, type});
+            
+            document.getElementById('resultNumber').value = '';
+            document.getElementById('resultDate').value = '';
+            
+            generatePredictions();
+            updateStats();
+            updateHistory();
+            
+            alert('✅ Resultado agregado. Sistema actualizado con nueva data.');
+        }
+
+        document.getElementById('resultDate').valueAsDate = new Date();
+
+        generatePredictions();
+        updateStats();
+        updateHistory();
+    </script>
+</body>
+</html>
